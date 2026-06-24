@@ -1,0 +1,26 @@
+{
+  "fire": {
+    "conf": 0.7,
+    "imgsz": 640
+  },
+  "smoke": {
+    "conf": 0.45,
+    "imgsz": 416
+  },
+  "ppe": {
+    "conf": 0.55,
+    "imgsz": 416
+  },
+  "fall": {
+    "conf": 0.55,
+    "imgsz": 416
+  },
+  "intrusion": {
+    "conf": 0.45,
+    "imgsz": 416
+  },
+  "general": {
+    "consec_needed": 7,
+    "detect_every": 3
+  }
+}

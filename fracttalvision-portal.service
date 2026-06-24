@@ -1,0 +1,16 @@
+[Unit]
+Description=FracttalVision WiFi Portal Cautivo
+After=network.target NetworkManager.service
+Before=fracttalvision.service
+Wants=NetworkManager.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /home/raul/fracttalvision/wifi_portal.py
+Restart=no
+User=root
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

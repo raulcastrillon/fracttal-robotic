@@ -285,18 +285,22 @@ class RobotController:
             else:
                 key, srv = "tilt_pos", self._tilt
 
+            cur = self.config.get(key, 0.0)
             if direction == "center":
-                self.config[key] = 0.0
+                target = 0.0
             elif direction == "pos":
-                self.config[key] = min(1.0, self.config.get(key, 0.0) + step)
+                target = min(1.0, cur + step)
             else:
-                self.config[key] = max(-1.0, self.config.get(key, 0.0) - step)
+                target = max(-1.0, cur - step)
 
-            if self._ready:
-                self._set_angle(srv, self.config[key], invert=(axis == "tilt"))
-                # Suelta el servo tras asentarse — sin temblor en reposo
+            self.config[key] = target
+
+            if self._ready and abs(target - cur) > 0.001:
+                # Solo mueve si hay cambio real — usa _set_angle para respetar calibración
+                invert = (axis == "tilt")
+                self._set_angle(srv, target, invert=invert)
                 def _release_after(s):
-                    time.sleep(0.4)
+                    time.sleep(0.35)
                     try: s.angle = None
                     except Exception: pass
                 threading.Thread(target=_release_after, args=(srv,), daemon=True).start()
@@ -3280,12 +3284,12 @@ input[type=time]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2p
   </div>
 
   <div class="tb-center">
-    <div class="ai-tag loading" id="fire-badge"><span class="dot"></span>🔥 Fuego</div>
-    <div class="ai-tag loading" id="smoke-badge"><span class="dot"></span>💨 Humo</div>
-    <div class="ai-tag loading" id="ppe-badge"><span class="dot"></span>🦺 EPP</div>
-    <div class="ai-tag loading" id="fall-badge"><span class="dot"></span>🧍 Caídas</div>
-    <div class="ai-tag loading" id="intrusion-badge"><span class="dot"></span>🚶 Intrusión</div>
-    <div class="ai-tag loading" id="scene-badge"><span class="dot"></span>🔍 Escena IA</div>
+    <div class="ai-tag loading" id="fire-badge"><span class="dot"></span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;vertical-align:middle"><path d="M12 2c0 6-6 8-6 14a6 6 0 0 0 12 0c0-6-6-8-6-14z"/><path d="M12 12c0 3-2 4-2 6a2 2 0 0 0 4 0c0-2-2-3-2-6z"/></svg>Fuego</div>
+    <div class="ai-tag loading" id="smoke-badge"><span class="dot"></span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;vertical-align:middle"><path d="M4 16c0 1.1.9 2 2 2h12a2 2 0 0 0 0-4H6a4 4 0 0 1 0-8h1"/><path d="M12 6V2"/><path d="M8 6c0-2 1-4 4-4s4 2 4 4"/></svg>Humo</div>
+    <div class="ai-tag loading" id="ppe-badge"><span class="dot"></span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;vertical-align:middle"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>EPP</div>
+    <div class="ai-tag loading" id="fall-badge"><span class="dot"></span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;vertical-align:middle"><circle cx="12" cy="4" r="1.5"/><path d="M9 9l3 3 3-3"/><path d="M12 12v5"/><path d="M9 20l3-3 3 3"/></svg>Caídas</div>
+    <div class="ai-tag loading" id="intrusion-badge"><span class="dot"></span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;vertical-align:middle"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Intrusión</div>
+    <div class="ai-tag loading" id="scene-badge"><span class="dot"></span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;vertical-align:middle"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>Escena IA</div>
   </div>
 
   <div class="tb-right">
@@ -3979,21 +3983,21 @@ input[type=time]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2p
           <!-- AlphaBot2 (disponible) -->
           <div id="rtype-alphabot" onclick="selectRobotType('alphabot')"
             style="border:2px solid #34d399;border-radius:10px;padding:12px 8px;cursor:pointer;text-align:center;background:rgba(16,185,129,.07);transition:all .2s">
-            <div style="font-size:22px;margin-bottom:4px">🤖</div>
+            <div style="margin-bottom:6px;color:#34d399"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/><circle cx="9" cy="14" r="1.5"/><circle cx="15" cy="14" r="1.5"/><path d="M9 17.5h6"/></svg></div>
             <div style="font-size:.78rem;font-weight:600;color:#34d399">AlphaBot2</div>
             <div style="font-size:.68rem;color:var(--t3);margin-top:2px">PCA9685 · I2C</div>
           </div>
 
           <!-- Tipo 2 (próximamente) -->
           <div style="border:1px solid var(--brd);border-radius:10px;padding:12px 8px;text-align:center;opacity:.4;cursor:not-allowed">
-            <div style="font-size:22px;margin-bottom:4px">🦾</div>
+            <div style="margin-bottom:6px;color:var(--t3)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="10" width="20" height="8" rx="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M7 10V7l3-3h4l3 3v3"/><path d="M12 7v3"/></svg></div>
             <div style="font-size:.78rem;font-weight:600;color:var(--t2)">Rover</div>
             <div style="font-size:.68rem;color:var(--t4);margin-top:2px">Próximamente</div>
           </div>
 
           <!-- Tipo 3 (próximamente) -->
           <div style="border:1px solid var(--brd);border-radius:10px;padding:12px 8px;text-align:center;opacity:.4;cursor:not-allowed">
-            <div style="font-size:22px;margin-bottom:4px">🚁</div>
+            <div style="margin-bottom:6px;color:var(--t3)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/><path d="M4 8l4 4"/><path d="M20 8l-4 4"/><path d="M4 16l4-4"/><path d="M20 16l-4-4"/><circle cx="4" cy="8" r="1.5"/><circle cx="20" cy="8" r="1.5"/><circle cx="4" cy="16" r="1.5"/><circle cx="20" cy="16" r="1.5"/></svg></div>
             <div style="font-size:.78rem;font-weight:600;color:var(--t2)">Drone</div>
             <div style="font-size:.68rem;color:var(--t4);margin-top:2px">Próximamente</div>
           </div>
@@ -4584,13 +4588,13 @@ function buildCard(id, cam) {
     </div>
     ${cam.type==='picam' ? `
     <div style="padding:8px 10px 6px;display:flex;align-items:center;justify-content:center;gap:6px;border-top:1px solid var(--brd)">
-      <button onclick="robotMove('pan','neg')" style="width:32px;height:32px;border-radius:7px;border:1px solid var(--brd);background:var(--bg3);color:var(--t1);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center">◀</button>
+      <button onmousedown="startMove('pan','neg')" onmouseup="stopMove()" onmouseleave="stopMove()" style="width:32px;height:32px;border-radius:7px;border:1px solid var(--brd);background:var(--bg3);color:var(--t1);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center">◀</button>
       <div style="display:flex;flex-direction:column;gap:4px;align-items:center">
-        <button onclick="robotMove('tilt','pos')" style="width:32px;height:32px;border-radius:7px;border:1px solid var(--brd);background:var(--bg3);color:var(--t1);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center">▲</button>
+        <button onmousedown="startMove('tilt','pos')" onmouseup="stopMove()" onmouseleave="stopMove()" style="width:32px;height:32px;border-radius:7px;border:1px solid var(--brd);background:var(--bg3);color:var(--t1);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center">▲</button>
         <button onclick="robotCenter()" style="width:32px;height:32px;border-radius:7px;border:1px solid var(--brd);background:var(--bg3);color:var(--t2);cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center">●</button>
-        <button onclick="robotMove('tilt','neg')" style="width:32px;height:32px;border-radius:7px;border:1px solid var(--brd);background:var(--bg3);color:var(--t1);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center">▼</button>
+        <button onmousedown="startMove('tilt','neg')" onmouseup="stopMove()" onmouseleave="stopMove()" style="width:32px;height:32px;border-radius:7px;border:1px solid var(--brd);background:var(--bg3);color:var(--t1);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center">▼</button>
       </div>
-      <button onclick="robotMove('pan','pos')" style="width:32px;height:32px;border-radius:7px;border:1px solid var(--brd);background:var(--bg3);color:var(--t1);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center">▶</button>
+      <button onmousedown="startMove('pan','pos')" onmouseup="stopMove()" onmouseleave="stopMove()" style="width:32px;height:32px;border-radius:7px;border:1px solid var(--brd);background:var(--bg3);color:var(--t1);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center">▶</button>
       <button id="cam-servo-toggle-${id}" onclick="toggleServoAuto(this)"
         style="width:32px;height:32px;border-radius:7px;border:1px solid rgba(52,211,153,.4);background:rgba(52,211,153,.08);
                color:#34d399;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;margin-left:4px"
@@ -4992,13 +4996,32 @@ async function saveRobot() {
   refreshRobotBadge();
   toast('🤖', 'Robot guardado', data.name, 'ok');
 }
+let _moveInterval = null;
+let _moveBusy = false;
+
 async function robotMove(axis, direction) {
-  const d = await (await fetch('/api/robot/move',{
-    method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({axis, direction})
-  })).json();
-  if (axis==='pan')  document.getElementById('rb-pan-val').textContent  = d.pos.toFixed(2);
-  if (axis==='tilt') document.getElementById('rb-tilt-val').textContent = d.pos.toFixed(2);
+  if (_moveBusy) return;
+  _moveBusy = true;
+  try {
+    const d = await (await fetch('/api/robot/move',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({axis, direction})
+    })).json();
+    if (axis==='pan')  { const el=document.getElementById('rb-pan-val');  if(el) el.textContent=d.pos.toFixed(2); }
+    if (axis==='tilt') { const el=document.getElementById('rb-tilt-val'); if(el) el.textContent=d.pos.toFixed(2); }
+  } finally {
+    _moveBusy = false;
+  }
+}
+
+function startMove(axis, direction) {
+  robotMove(axis, direction);
+  _moveInterval = setInterval(() => robotMove(axis, direction), 200);
+}
+
+function stopMove() {
+  clearInterval(_moveInterval);
+  _moveInterval = null;
 }
 async function robotCenter() {
   await fetch('/api/robot/center',{method:'POST'});

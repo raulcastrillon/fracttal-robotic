@@ -1,0 +1,21 @@
+{
+  "051334a0": {
+    "name": "IoT",
+    "type": "webcam",
+    "ip": "",
+    "port": 554,
+    "user": "admin",
+    "password": "elbiomedico1986",
+    "custom_url": "",
+    "device_index": 0,
+    "video_path": "",
+    "detection_mode": "none",
+    "alert_email": "raul.castrillon@fracttal.com",
+    "alert_interval": 15,
+    "schedule_enabled": false,
+    "scene_enabled": true,
+    "scene_interval": 30,
+    "schedule_start": "22:00",
+    "schedule_end": "06:00"
+  }
+}

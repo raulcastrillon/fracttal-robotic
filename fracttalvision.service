@@ -1,0 +1,18 @@
+[Unit]
+Description=FracttalVision App Principal
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/raul/fracttalvision
+ExecStart=/home/raul/venv/bin/python3 /home/raul/fracttalvision/fracttalvision.py
+Restart=on-failure
+RestartSec=5
+User=raul
+Environment=PYTHONUNBUFFERED=1
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

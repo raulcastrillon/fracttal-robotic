@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "api_url": "https://box.fracttal.com/iot/advantech/io_log",
+  "user": "Fracttal cam",
+  "password": "WV1RoBI24cj4V",
+  "mac": "00:00:00:00:00:01",
+  "uid": "FRACTTAL_X/00:00:00:00:00:01",
+  "alarm_cooldown": 30,
+  "normal_interval": 15
+}
